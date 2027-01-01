@@ -136,7 +136,10 @@ def request_ai(args, key, context):
         choice = data["choices"][0]
         if choice["finish_reason"] != "stop":
             raise GitGenError("AI 응답이 완료되지 않았습니다. max-tokens 또는 모델을 확인하세요.")
-        content = choice["message"]["content"].strip()
+        content = choice["message"]["content"]
+        if not isinstance(content, str) or not content.strip():
+            raise GitGenError("AI API 응답에 생성 텍스트가 없습니다.")
+        content = content.strip()
         if content.startswith("```") and content.endswith("```"):
             content = content.split("\n", 1)[-1][:-3].strip()
         return json.loads(content)
@@ -203,7 +206,7 @@ def main(argv=None):
         key = os.environ.get("AI_API_KEY", "").strip()
         if not key:
             raise GitGenError("AI_API_KEY 환경변수가 설정되지 않았습니다.")
-        context = prepare_context(files, diff, args.safe_mode)
+        context = prepare_context(files, diff, args.safe_mode).replace(key, "[MASKED]")
         if args.safe_mode:
             print("[INFO] 안전 모드 적용: 마스킹 및 전송량 제한")
         result = request_ai(args, key, context)
