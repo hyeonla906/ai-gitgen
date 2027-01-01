@@ -133,30 +133,34 @@ feat: AI 기반 커밋 및 PR 초안 생성 기능 추가
 
 ## 실행 및 검증 결과
 
-Python 3.12, VS Code 통합 터미널, Git으로 기능을 검증했습니다. 코디세이 API 콘솔에서 발급한 OpenAI 호환 키와 기본 모델 `gemini-3.1-flash-lite`를 사용했습니다.
+Python 3.12, VS Code 통합 터미널, Git으로 기능을 검증했습니다. 실제 API 연결 점검에는 코디세이 API 콘솔에서 발급한 OpenAI 호환 키와 기본 모델 `gemini-3.1-flash-lite`를 사용했습니다.
 
 | 검증 항목 | 결과 |
 | --- | --- |
 | Git 변경 없음 종료 및 신규/staged/unstaged 파일 수집 | 통과 |
-| API Key 누락 오류 및 요청 파라미터 전달 | 통과 |
+| API Key 누락 오류 | 실제 CLI 실행 통과 |
+| 모델·temperature·max_tokens 파라미터 전달 및 실행당 1회 호출 | 모의 API 요청 검증 통과 |
 | 안전 모드 마스킹 및 전송량 제한 | 로컬 검증 통과 |
 | 커밋 제목 길이 제한, PR 제목 및 필수 섹션/불릿 구성 | 모의 API 응답 검증 통과 |
 | 코디세이 API 인증 및 단순 텍스트 요청 | 실제 HTTP 200, JSON 응답 확인 |
-| Git diff 기반 실제 커밋·PR 초안 생성 | 코디세이 웹 방화벽의 요청 차단으로 성공 검증 대기 |
+| Git diff 기반 실제 커밋 메시지 생성 | 코디세이 웹 방화벽 차단으로 성공 검증 대기 |
+| Git diff 기반 실제 PR 초안 생성 | 커밋 요청 차단 원인 확인 후 검증 예정 |
 
-코디세이 API의 기본 텍스트 요청은 정상적으로 응답했으나, Git 변경 정보를 포함한 요청에서는 웹 방화벽의 HTML 오류 페이지가 반환되었습니다. 해당 오류를 감지하여 사용자에게 안내하도록 구현했습니다. 실서비스 생성 검증은 운영진에게 허용되는 요청 형식을 확인한 후 진행할 예정입니다.
+코디세이 API의 기본 텍스트 요청은 HTTP 200과 JSON 응답(`{"title":"test"}`)을 반환했습니다. Git 변경 정보를 포함한 커밋 생성 요청에서는 웹 방화벽의 HTML 오류 페이지가 반환되었으며, CLI는 해당 오류를 감지해 사용자에게 안내합니다. 실제 커밋 및 PR 생성 검증은 운영진에게 허용되는 요청 형식을 확인한 후 진행할 예정입니다.
 
 ### 실제 VS Code 실행 화면
 
-변경 사항 없음 처리
+**변경 사항 없음 처리** (`python main.py commit`)
 
 ![변경 사항 없음](docs/evidence/vscode-no-change.png)
 
-API Key 미설정 처리
+**API Key 미설정 처리** (`python main.py commit --safe-mode`)
 
 ![API Key 미설정 오류](docs/evidence/vscode-missing-key.png)
 
-코디세이 API 보안 정책에 의한 HTML 오류 처리
+**코디세이 API 보안 정책에 의한 HTML 오류 처리** (`python main.py commit --safe-mode`)
+
+실제 실행 결과 중 로그 영역을 캡처했습니다.
 
 ![코디세이 API HTML 오류](docs/evidence/vscode-codyssey-blocked.png)
 
