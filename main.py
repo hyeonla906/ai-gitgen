@@ -7,10 +7,10 @@ import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 
-API_URL = "https://copa.codyssey.kr/v1/chat/completions"
 DEFAULT_MODEL = "gemini-3.1-flash-lite"
 SECTIONS = ("Why", "What", "How to Test")
 
@@ -103,6 +103,15 @@ def build_prompt(command):
 
 
 def request_ai(args, key, context):
+    api_url = os.environ.get("AI_API_URL", "").strip()
+    if not api_url:
+        raise GitGenError("AI_API_URL 환경변수가 설정되지 않았습니다.")
+    try:
+        parsed_url = urllib.parse.urlsplit(api_url)
+        if parsed_url.scheme != "https" or not parsed_url.hostname or parsed_url.username or parsed_url.password:
+            raise ValueError("invalid endpoint")
+    except ValueError as exc:
+        raise GitGenError("AI_API_URL에 올바른 HTTPS API 요청 주소를 설정하세요.") from exc
     payload = {
         "model": args.model,
         "temperature": args.temperature,
@@ -112,7 +121,7 @@ def request_ai(args, key, context):
                      {"role": "user", "content": context}],
     }
     request = urllib.request.Request(
-        API_URL, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), method="POST",
+        api_url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), method="POST",
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json; charset=utf-8",
                  "Accept": "application/json"},
     )
@@ -121,7 +130,7 @@ def request_ai(args, key, context):
         with urllib.request.urlopen(request, timeout=60) as response:
             content_type = response.headers.get("Content-Type", "")
             if "text/html" in content_type.lower():
-                raise GitGenError("AI API가 HTML 오류 페이지를 반환했습니다. 코디세이 API 접속 상태와 요청 정책을 확인하세요.")
+                raise GitGenError("AI API가 HTML 오류 페이지를 반환했습니다. API 접속 상태와 요청 정책을 확인하세요.")
             data = json.load(response)
     except urllib.error.HTTPError as exc:
         reasons = {400: "모델 또는 요청 파라미터 오류", 401: "API Key 인증 실패",
