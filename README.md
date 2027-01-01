@@ -26,6 +26,7 @@ Python 표준 라이브러리만 사용하므로 별도 패키지 설치는 필�
 소스 코드를 내려받은 뒤 프로젝트 폴더로 이동합니다.
 
 ```bash
+git clone https://github.com/hyeonla906/ai-gitgen.git
 cd ai-gitgen
 python --version
 git --version
