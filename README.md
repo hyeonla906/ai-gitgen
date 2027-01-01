@@ -1,6 +1,6 @@
 # AI GitGen
 
-Git 변경 내용을 분석해 커밋 메시지와 Pull Request(PR) 제목·본문 초안을 자동으로 작성하는 Python CLI입니다. Git 변경 정보를 OpenAI API에 전달하고, 결과를 정해진 형식으로 터미널에 출력합니다.
+Git 변경 내용을 분석해 커밋 메시지와 Pull Request(PR) 제목·본문 초안을 자동으로 작성하는 Python CLI입니다. Git 변경 정보를 코디세이의 OpenAI 호환 API에 전달하고, 결과를 정해진 형식으로 터미널에 출력합니다.
 
 ## 주요 기능
 
@@ -19,7 +19,7 @@ Git 변경 내용을 분석해 커밋 메시지와 Pull Request(PR) 제목·본�
 
 - Python 3.10 이상
 - Git
-- OpenAI API Key 및 API 사용 가능한 계정
+- 코디세이 교육생용 API Key 및 API 사용 가능한 계정
 
 Python 표준 라이브러리만 사용하므로 별도 패키지 설치는 필요하지 않습니다.
 
@@ -35,7 +35,9 @@ python main.py --help
 
 ## API Key 설정
 
-[OpenAI API Keys](https://platform.openai.com/api-keys)에서 발급받은 키를 현재 터미널의 환경변수에 설정합니다. 아래 `YOUR_KEY`를 발급받은 값으로 바꿉니다.
+[코디세이 API 콘솔](https://usr.codyssey.kr/gyeongnam/public-api-console)에서 **MY → API 키 관리 → 키 발급**으로 OpenAI 호환 키를 발급받아 현재 터미널의 환경변수에 설정합니다. 아래 `YOUR_KEY`를 발급받은 값으로 바꿉니다.
+
+요청 주소는 `https://copa.codyssey.kr/v1/chat/completions`이며 기본 모델은 콘솔에서 사용 가능한 `gemini-3.1-flash-lite`입니다.
 
 **Windows PowerShell**
 
@@ -57,19 +59,19 @@ Git으로 관리되는 프로젝트의 루트 디렉토리에서 실행합니다
 python main.py commit
 python main.py pr
 python main.py pr --safe-mode
-python main.py commit --model gpt-4o-mini --temperature 0.2 --max-tokens 300
+python main.py commit --model gemini-3.1-flash-lite --temperature 0.2 --max-tokens 300
 ```
 
 다른 Git 프로젝트를 대상으로 사용할 때는 해당 프로젝트의 루트에서 `python` 뒤에 AI GitGen의 `main.py` 절대 경로를 지정하면 됩니다.
 
 | 옵션 | 기본값 | 설명 |
 | --- | --- | --- |
-| `--model` | `gpt-4o-mini` | 사용할 OpenAI Chat Completions 모델 |
+| `--model` | `gemini-3.1-flash-lite` | 코디세이 API 콘솔에서 지원하는 챗 모델 ID |
 | `--temperature` | `0.3` | 출력의 다양성 조절 (0~2, 낮을수록 일관된 결과에 유리) |
-| `--max-tokens` | `700` | 최대 생성 토큰 수 (`max_completion_tokens`로 전달) |
+| `--max-tokens` | `700` | 최대 생성 토큰 수 (`max_tokens`로 전달) |
 | `--safe-mode` | 미사용 | 변경 목록 및 diff의 전송량을 추가 제한 |
 
-모델을 변경할 경우 Chat Completions의 JSON 모드와 temperature를 지원하는 모델을 골라야 합니다. 토큰 제한이 너무 작으면 응답이 중간에 잘릴 수 있습니다.
+모델을 변경할 경우 코디세이 API 콘솔에서 OpenAI 호환 채팅과 temperature를 지원하는 모델을 골라야 합니다. 토큰 제한이 너무 작으면 응답이 중간에 잘릴 수 있습니다.
 
 ## 출력 예시
 
@@ -134,7 +136,7 @@ Git status / diff 수집
     ↓
 민감정보 마스킹 및 컨텍스트 구성
     ↓
-OpenAI REST API 요청 (JSON)
+코디세이 OpenAI 호환 REST API 요청 (JSON)
     ↓
 응답 JSON 파싱 및 출력 형식 후처리
     ↓
@@ -153,7 +155,7 @@ OpenAI REST API 요청 (JSON)
 - 기본적으로 알려진 API Key 패턴, 이메일, 비밀번호·토큰 할당 구문, 일부 개인 키 패턴을 마스킹하고 diff는 최대 60,000자까지 전달합니다.
 - `--safe-mode`는 마스킹에 더해 변경 목록의 처음 10줄, diff의 처음 200줄 및 최대 12,000자만 전달합니다. 큰 변경의 경우 일부 정보가 생략되어 결과가 불완전할 수 있습니다.
 - 정규식 마스킹에는 한계가 있습니다. 기밀 소스, 고객 정보, 인증 정보가 포함된 변경에는 실행 전에 전송 가능 여부를 확인하세요.
-- 실행당 API 호출은 최대 1회이며 자동 재시도는 없습니다. 모델과 입력·출력 토큰 수에 따라 [API 사용 비용](https://openai.com/api/pricing/)이 발생할 수 있습니다.
+- 실행당 API 호출은 최대 1회이며 자동 재시도는 없습니다. 모델별 차감 가중치와 입력·출력 토큰 수에 따라 교육생의 토큰 한도가 차감됩니다. [코디세이 API 콘솔](https://usr.codyssey.kr/gyeongnam/public-api-console)의 사용량 메뉴에서 확인할 수 있습니다.
 - 현재 작업 트리와 스테이징 영역의 변경 사항을 대상으로 합니다. 커밋을 생성하기 전에 `pr` 명령도 실행하면 같은 변경을 기반으로 PR 초안을 확보할 수 있습니다.
 - 검토한 커밋 메시지는 `git commit -m "제목"`에 적용하고 PR 제목과 본문은 GitHub에서 직접 작성할 수 있습니다.
 

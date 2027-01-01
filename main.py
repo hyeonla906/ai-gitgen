@@ -10,8 +10,8 @@ import urllib.error
 import urllib.request
 
 
-API_URL = "https://api.openai.com/v1/chat/completions"
-DEFAULT_MODEL = "gpt-4o-mini"
+API_URL = "https://copa.codyssey.kr/v1/chat/completions"
+DEFAULT_MODEL = "gemini-3.1-flash-lite"
 SECTIONS = ("Why", "What", "How to Test")
 
 
@@ -106,8 +106,7 @@ def request_ai(args, key, context):
     payload = {
         "model": args.model,
         "temperature": args.temperature,
-        "max_completion_tokens": args.max_tokens,
-        "response_format": {"type": "json_object"},
+        "max_tokens": args.max_tokens,
         "messages": [{"role": "system", "content": build_prompt(args.command)},
                      {"role": "user", "content": context}],
     }
@@ -132,7 +131,10 @@ def request_ai(args, key, context):
         choice = data["choices"][0]
         if choice["finish_reason"] != "stop":
             raise GitGenError("AI 응답이 완료되지 않았습니다. max-tokens 또는 모델을 확인하세요.")
-        return json.loads(choice["message"]["content"])
+        content = choice["message"]["content"].strip()
+        if content.startswith("```") and content.endswith("```"):
+            content = content.split("\n", 1)[-1][:-3].strip()
+        return json.loads(content)
     except (KeyError, IndexError, TypeError, ValueError) as exc:
         raise GitGenError("AI 응답 형식이 올바르지 않습니다.") from exc
 
