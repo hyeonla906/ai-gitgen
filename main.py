@@ -107,12 +107,14 @@ def request_ai(args, key, context):
         "model": args.model,
         "temperature": args.temperature,
         "max_tokens": args.max_tokens,
+        "stream": False,
         "messages": [{"role": "system", "content": build_prompt(args.command)},
                      {"role": "user", "content": context}],
     }
     request = urllib.request.Request(
         API_URL, data=json.dumps(payload).encode("utf-8"), method="POST",
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                 "Accept": "application/json"},
     )
     print("[INFO] AI API 요청 중... (호출 횟수: 1)")
     try:
