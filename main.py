@@ -215,6 +215,8 @@ def main(argv=None):
         key = os.environ.get("AI_API_KEY", "").strip()
         if not key:
             raise GitGenError("AI_API_KEY 환경변수가 설정되지 않았습니다.")
+        if not all(33 <= ord(character) <= 126 for character in key):
+            raise GitGenError("AI_API_KEY 형식이 올바르지 않습니다. 발급된 키만 입력하세요.")
         context = prepare_context(files, diff, args.safe_mode).replace(key, "[MASKED]")
         if args.safe_mode:
             print("[INFO] 안전 모드 적용: 마스킹 및 전송량 제한")
