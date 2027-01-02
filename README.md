@@ -2,8 +2,9 @@
 
 코드를 수정한 뒤 커밋 메시지나 PR 설명을 작성하는 시간을 줄이기 위해 만든 CLI 도구입니다. `git status`와 `git diff`로 변경 내용을 가져오고, AI API를 이용해 커밋 제목과 PR 초안을 작성합니다.
 
-## 실행 환경
+## 실행 환경 (Linux)
 
+- Ubuntu Linux 또는 WSL2 Ubuntu
 - Python 3.10 이상
 - Git
 - OpenAI 호환 AI API Key
@@ -15,22 +16,19 @@ Python 기본 라이브러리만 사용했습니다. 추가 패키지를 설치�
 ```bash
 git clone https://github.com/hyeonla906/ai-gitgen.git
 cd ai-gitgen
-python main.py --help
+python3 --version
+git --version
+python3 main.py --help
 ```
 
-API Key와 Chat Completions 요청 주소는 사용 중인 서비스의 API 문서에서 확인한 뒤 환경변수로 설정합니다.
+API Key와 Chat Completions 요청 주소는 사용 중인 서비스의 API 문서에서 확인합니다. 키는 아래 명령을 실행한 다음 표시되는 입력창에 붙여넣으면 화면에 나타나지 않습니다. 요청 주소의 호스트는 실제 API 주소로 바꿉니다.
 
-**Windows PowerShell**
-
-```powershell
-$env:AI_API_KEY = "YOUR_KEY"
-$env:AI_API_URL = "https://YOUR_API_HOST/v1/chat/completions"
-```
-
-**macOS / Linux**
+**Ubuntu Bash**
 
 ```bash
-export AI_API_KEY="YOUR_KEY"
+read -rsp 'AI API Key: ' AI_API_KEY
+echo
+export AI_API_KEY
 export AI_API_URL="https://YOUR_API_HOST/v1/chat/completions"
 ```
 
@@ -40,19 +38,19 @@ Git 저장소의 루트 폴더에서 파일을 수정한 뒤 실행합니다. �
 
 ```bash
 # 커밋 메시지 생성
-python main.py commit
+python3 main.py commit
 
 # PR 제목과 본문 생성
-python main.py pr
+python3 main.py pr
 
 # 안전 모드로 실행
-python main.py pr --safe-mode
+python3 main.py pr --safe-mode
 ```
 
 모델이나 응답 길이도 직접 설정할 수 있습니다.
 
 ```bash
-python main.py commit --model gemini-3.1-flash-lite --temperature 0.2 --max-tokens 300
+python3 main.py commit --model gemini-3.1-flash-lite --temperature 0.2 --max-tokens 300
 ```
 
 | 옵션 | 기본값 | 설명 |
@@ -110,7 +108,7 @@ feat: 계산기 나눗셈 기능 추가
 
 ## 테스트 결과
 
-VS Code 통합 터미널에서 Python 3.12를 사용해 확인했습니다.
+VS Code의 WSL: Ubuntu 통합 터미널에서 Linux, Python 3.14.4, Git 2.53.0으로 확인했습니다.
 
 | 확인한 내용 | 결과 |
 | --- | --- |
@@ -118,25 +116,19 @@ VS Code 통합 터미널에서 Python 3.12를 사용해 확인했습니다.
 | 변경 사항 없음, 환경변수 누락 처리 | 통과 |
 | API 요청 파라미터와 호출 횟수, 안전 모드 | 로컬 테스트 통과 |
 | 커밋 제목 길이 및 PR 본문 형식 | 모의 응답으로 검증 |
-| 실제 AI API 단순 요청 | HTTP 200 정상 응답 |
-| 실제 커밋 메시지 생성 | API 웹 방화벽 차단으로 성공 확인 전 |
-| 실제 PR 초안 생성 | 요청 차단 원인 확인 후 검증 예정 |
+| 실제 AI API 연결 | Linux에서 API Key 형식 오류로 재입력 대기 |
+| 실제 커밋 메시지 생성 | Linux에서 정상 키로 재검증 예정 |
+| 실제 PR 초안 생성 | 커밋 생성 검증 후 확인 예정 |
 
-API 연결 자체는 성공했습니다. 다만 Git diff를 보내는 커밋 생성 요청에 HTML 오류 페이지가 반환되어 처리가 중단됐습니다. 실제 커밋 및 PR 생성은 API 운영진에게 허용되는 요청 방식을 확인한 후 검증할 예정입니다.
+Linux에서 실제 API 호출을 확인하는 중 입력한 키 형식이 올바르지 않은 것으로 확인되어, 발급된 키를 다시 입력한 후 생성 기능을 검증할 예정입니다.
 
 ### 변경 사항이 없는 경우
 
-![변경 사항 없음](docs/evidence/vscode-no-change.png)
+![Linux 실행 환경 및 변경 없음](docs/evidence/linux-no-change.png)
 
 ### API Key가 없는 경우
 
-![API Key 미설정 오류](docs/evidence/vscode-missing-key.png)
-
-### API 오류가 발생한 경우
-
-`python main.py commit --safe-mode` 실행 당시 로그에서 오류의 첫 문장까지 캡처했습니다.
-
-![AI API HTML 오류](docs/evidence/vscode-api-html-error.png)
+![Linux API Key 미설정 오류](docs/evidence/linux-missing-key.png)
 
 ## 주의사항
 
