@@ -116,11 +116,11 @@ VS Code의 WSL: Ubuntu 통합 터미널에서 Linux, Python 3.14.4, Git 2.53.0�
 | 변경 사항 없음, 환경변수 누락 처리 | 통과 |
 | API 요청 파라미터와 호출 횟수, 안전 모드 | 로컬 테스트 통과 |
 | 커밋 제목 길이 및 PR 본문 형식 | 모의 응답으로 검증 |
-| 실제 AI API 연결 | Linux에서 API Key 형식 오류로 재입력 대기 |
-| 실제 커밋 메시지 생성 | Linux에서 정상 키로 재검증 예정 |
-| 실제 PR 초안 생성 | 커밋 생성 검증 후 확인 예정 |
+| 실제 AI API 연결 | Linux에서 요청 전송 후 HTML 오류 응답 확인 |
+| 실제 커밋 메시지 생성 | API 오류로 생성 실패 |
+| 실제 PR 초안 생성 | 실제 API 응답 정상화 후 검증 필요 |
 
-Linux에서 실제 API 호출을 확인하는 중 입력한 키 형식이 올바르지 않은 것으로 확인되어, 발급된 키를 다시 입력한 후 생성 기능을 검증할 예정입니다.
+Linux에서 API Key 형식을 확인한 뒤 `python3 main.py commit --safe-mode`를 실행했습니다. Git 변경 내용 수집과 API 요청 전송까지 진행됐지만, 서버가 JSON 대신 HTML 오류 페이지를 반환해 초안 생성에 실패했습니다.
 
 ### 변경 사항이 없는 경우
 
@@ -129,6 +129,10 @@ Linux에서 실제 API 호출을 확인하는 중 입력한 키 형식이 올바
 ### API Key가 없는 경우
 
 ![Linux API Key 미설정 오류](docs/evidence/linux-missing-key.png)
+
+### 실제 API 요청 결과
+
+![Linux API 요청 및 오류 응답](docs/evidence/linux-api-error.png)
 
 ## 주의사항
 
